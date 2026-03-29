@@ -1,0 +1,11 @@
+{% extends 'base1.html' %}
+{% block title %}
+    <title>Suceesss</title>
+{% endblock %}
+
+{% block content %}
+    <h1>Payment Successful!</h1>
+    <p>Thank you for your payment. Your order has been processed successfully.</p>
+    <p><a href="{% url 'product' order_id %}">View Order Details</a></p>
+    {% comment %} <p><a href="{% url 'home' %}">Return to Home</a></p> {% endcomment %}
+{% endblock %}

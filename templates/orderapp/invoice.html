@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice</title>
+    <style>
+        /* Base Styling */
+        body { font-family: Arial, sans-serif; color: #333; line-height: 1.6; background-color: #f8f9fa; }
+        .invoice-container { max-width: 800px; margin: 20px auto; background: #fff; padding: 30px 40px; border-radius: 8px; box-shadow: 0 0 15px rgba(0, 0, 0, 0.1); }
+
+        /* Header Styling */
+        .invoice-header { text-align: center; margin-bottom: 30px; }
+        .invoice-header h1 { font-size: 32px; color: #007bff; margin: 0; font-weight: bold; }
+        .invoice-header p { margin: 5px 0; font-size: 14px; color: #555; }
+
+        /* Customer and Order Information */
+        .customer-info, .order-info { margin-bottom: 20px; font-size: 14px; color: #333; }
+        .customer-info strong, .order-info strong { color: #007bff; font-weight: bold; }
+
+        /* Table Styling */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; }
+        th { background-color: #007bff; color: #fff; font-size: 14px; text-transform: uppercase; }
+        tr:nth-child(even) { background-color: #f3f3f3; }
+        td img { width: 50px; height: auto; border-radius: 5px; }
+
+        /* Summary Section Styling */
+        .summary { width: 100%; margin-top: 30px; font-size: 14px; color: #333; }
+        .summary table { width: 300px; float: right; border-top: 2px solid #007bff; }
+        .summary td { padding: 10px; font-weight: bold; }
+        .summary tr:last-child td { font-size: 18px; color: #007bff; border-top: 2px solid #007bff; }
+
+        /* Download Button Styling */
+        .download-btn-container { text-align: center; margin: 40px 0; }
+        .download-btn-container a { text-decoration: none; padding: 12px 30px; background-color: #007bff; color: #fff; border-radius: 5px; font-weight: bold; transition: background-color 0.3s ease; }
+        .download-btn-container a:hover { background-color: #0056b3; }
+
+        /* Footer Styling */
+        .invoice-footer { margin-top: 20px; text-align: center; font-size: 12px; color: #777; }
+    </style>
+</head>
+<body>
+
+<div class="invoice-container">
+    <!-- Invoice Header -->
+    <div class="invoice-header">
+        <h1>Invoice</h1>
+        <p>Order ID: <strong>{{ order.id }}</strong> | Date: <strong>{{ order.date }}</strong></p>
+    </div>
+
+    <!-- Customer and Order Information -->
+    <div class="customer-info">
+        <p><strong>Customer Name:</strong> {{ order.user.username }}</p>
+        <p><strong>Email:</strong> {{ order.user.email }}</p>
+    </div>
+
+    <!-- Order Items Table -->
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Subtotal</th>
+                <th>GST (5%)</th>
+                <th>Total</th>
+                <th>Image</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order_items %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ item.product.price }}</td>
+                <td>${{ item.sub_total }}</td>
+                <td>${{ item.gst_amount }}</td>
+                <td>${{ item.total }}</td>
+                <td><img src="http://127.0.0.1:8000/media/{{ item.product.product_img }}" alt="Product Image"></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Summary Section -->
+    <div class="summary">
+        <table>
+            <tr>
+                <td><strong>Subtotal:</strong></td>
+                <td>${{ order.sub_total }}</td>
+            </tr>
+            <tr>
+                <td><strong>GST Total:</strong></td>
+                <td>${{ order.gst_amount }}</td>
+            </tr>
+            <tr>
+                <td><strong>Grand Total:</strong></td>
+                <td>${{ order.total }}</td>
+            </tr>
+        </table>
+    </div>
+    
+    <!-- Download PDF Button at the Bottom Centered -->
+    {% if not is_pdf %}
+    <div class="download-btn-container">
+        <a href="?download=pdf">Download PDF</a>
+    </div>
+    {% endif %}
+
+    <!-- Footer -->
+    <div class="invoice-footer">
+        <p>Thank you for your business!</p>
+    </div>
+</div>
+
+</body>
+</html>

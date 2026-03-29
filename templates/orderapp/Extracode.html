@@ -1,0 +1,570 @@
+<!-- Payment Integration -->
+
+<!-- # def get_paypal_access_token():
+#     url = f"{settings.PAYPAL_API_BASE_URL}/v1/oauth2/token"
+#     headers = {
+#         "Accept": "application/json",
+#         "Accept-Language": "en_US"
+#     }
+#     auth = (settings.PAYPAL_CLIENT_ID, settings.PAYPAL_CLIENT_SECRET)
+#     print('iiuiui',auth)
+#     data = {"grant_type": "client_credentials"}
+    
+
+#     response = requests.post(url, headers=headers, data=data, auth=auth)
+#     print("Token Response Status Code:", response.status_code)
+#     print("Token Response Content:", response.text)
+
+#     if response.status_code == 200:
+#         return response.json().get('access_token')
+#     else:
+#         raise Exception(f"Failed to get PayPal access token: {response.text}")
+
+
+
+
+# def get_paypal_access_token(request):
+#     url = "https://api-3t.sandbox.paypal.com/nvp"
+
+#     return_url = request.build_absolute_uri(reverse('payment_success'))
+#     cancel_url = request.build_absolute_uri(reverse('payment_cancelled'))
+
+#     payload = {
+#         "USER": "sb-wuoqh14721699_api1.business.example.com",
+#         "PWD": "JYLF7XZ99C9KFRWH",
+#         "SIGNATURE": "A3xca9yGBMjk7vC5Vqxsv4NbTIOPAQi6N1AWJ5ZHnmzcSxXaXtuk7lXs",
+#         "METHOD": "SetExpressCheckout",
+#         "VERSION": "204",  # API version
+#         "PAYMENTREQUEST_0_PAYMENTACTION": "Sale",
+#         "PAYMENTREQUEST_0_AMT": "10.00",
+#         "PAYMENTREQUEST_0_CURRENCYCODE": "USD",
+#         "RETURNURL": return_url,
+#         "CANCELURL": cancel_url
+#     }
+
+#     response = requests.post(url, data=payload)
+#     print("Response Status Code:", response)
+#     print("Response Content:", response.text)
+
+#     if response.status_code == 200:
+#         # Parse the NVP response
+#         response_data = parse_qs(response.text)
+#         token = response_data.get("TOKEN", [None])[0]  # Get the token value
+#         if token:
+#             print(f"PayPal Token: {token}")
+#             return token
+#         else:
+#             raise Exception("Token not found in the response.")
+#     else:
+#         raise Exception(f"Failed to call PayPal API: {response.text}")
+
+
+# def create_paypal_payment(request,order):
+#     access_token = get_paypal_access_token(request)
+#     print("pppppp",access_token)
+   
+#     print("zzzzz",order)
+#     url = f"https://api-3t.sandbox.paypal.com/nvp"
+#     print('rrrrr',order,type(order))
+#     headers = {
+#         "Content-Type": "application/json",
+#         "Authorization": f"Bearer {access_token}"
+#     }
+#     payload = {
+#         "intent": "CAPTURE",
+#         "purchase_units": [
+#             {
+#                 "amount": {
+#                     "currency_code": "USD",
+#                     "value": "{:.2f}".format(order.total)
+#                 }
+#             }
+#         ]
+#     }
+#     response = requests.post(url, headers=headers, json=payload)
+#     print('dddddd',response)
+    
+#     if response.status_code == 201:
+#         return response.json()
+#     else:
+        
+#         raise Exception(f"Failed to create PayPal payment: {response.text}")
+
+# class Order_Detail_view(View):
+#     template_name = 'orderapp/product.html'
+
+#     def get(self, request, order_id):
+#         try:
+#             order = OrderInfo.objects.get(id=order_id)
+#         except OrderInfo.DoesNotExist:
+#             return HttpResponse("Order not found", status=404)
+
+#         transaction, created = Transaction.objects.get_or_create(
+#             order=order,
+#             defaults={
+#                 'amount': order.total,
+#                 'currency': 'INR',
+#                 'status': 'PENDING'
+#             }
+#         )
+
+        
+#         try:
+#             access_token = get_paypal_access_token(request) 
+#             print('aaaaa',access_token)
+#             payment_response = create_paypal_payment(request,order)
+#             print('yyyyy',payment_response) 
+#             approval_url = next( 
+ 
+#                 link['href'] for link in payment_response['links'] if link['rel'] == 'approve'
+#             )
+#             print('uhiuhuo',payment_response)
+#         except Exception as e:
+#             return HttpResponse(f"Error creating PayPal payment: {str(e)}", status=500)
+
+        
+#         request.session['order_id'] = order.id
+#         paypal_context = {
+#             'business': settings.PAYPAL_RECEIVER_EMAIL,
+#             'amount': (transaction.amount),  
+#             'currency_code': transaction.currency, 
+#             'item_name': f"Order #{order.id}",
+#             'invoice': f"INV-{order.id}-{order.user.id}",
+#             'notify_url': request.build_absolute_uri('/paypal/ipn/'),
+#             'return': request.build_absolute_uri('/payment-success/'),
+#             'cancel_return': request.build_absolute_uri('/payment-cancelled/'),  
+#         }
+
+        
+#         context = {
+#             'order': order,
+#             'transaction': transaction,
+#             'approval_url': approval_url,
+#             'paypal_context': paypal_context  
+#         }
+
+#         return render(request, self.template_name, context)
+
+# Replace with your PayPal credentials
+
+
+# def get_inr_to_usd_rate():
+#     try:
+#         api_url = "https://open.er-api.com/v6/latest/INR"  
+#         response = requests.get(api_url)
+#         if response.status_code == 200:
+#             data = response.json()
+#             return data['rates']['USD']  
+#         else:
+#             raise Exception("Error fetching exchange rate.")
+#     except Exception as e:
+#         print(f"Error fetching conversion rate: {str(e)}")
+#         raise e
+
+# def set_express_checkout(request, order):
+#     url = "https://api-3t.sandbox.paypal.com/nvp"
+
+#     return_url = request.build_absolute_uri(reverse('payment_success'))
+#     cancel_url = request.build_absolute_uri(reverse('payment_cancelled'))
+
+#     try:
+#         inr_to_usd_rate = get_inr_to_usd_rate()
+#         amount_in_usd = round(order.total * inr_to_usd_rate, 2)
+#         print('zzzzz',amount_in_usd)
+#     except Exception as e:
+#         return HttpResponse(f"Error converting currency: {str(e)}", status=500)
+#     # converted_amount = convert_currency(order.total, "INR", "EUR")  
+        
+
+#     payload = {
+#         "USER": "sb-o7xii34587892_api1.business.example.com",
+#         "PWD": "JTTNYLEVZ3TWZF2Q",
+#         "SIGNATURE": "AI1jgYOHg.2A6JcdeicuHRlcPgdYApBHItLV8Gis2KyNBH5ZfwVuOaDI",
+#         "METHOD": "SetExpressCheckout",
+#         "VERSION": "204",  
+#         "PAYMENTREQUEST_0_PAYMENTACTION": "Sale",
+#         "PAYMENTREQUEST_0_AMT": "{:.2f}".format(amount_in_usd),  
+#         "PAYMENTREQUEST_0_CURRENCYCODE": "USD",
+#         "RETURNURL": return_url,
+#         "CANCELURL": cancel_url
+#     }
+
+#     response = requests.post(url, data=payload)
+#     print("Response Status Code:", response.status_code)
+#     print("Response Content:", response.text)
+
+#     if response.status_code == 200:
+        
+#         response_data = parse_qs(response.text)
+#         token = response_data.get("TOKEN", [None])[0]  
+#         if token:
+#             approval_url = f"https://www.sandbox.paypal.com/cgi-bin/webscr?cmd=_express-checkout&token={token}"
+#             print(f"PayPal Approval URL: {approval_url}")
+#             return approval_url
+#         else:
+#             raise Exception("Token not found in the response.")
+#     else:
+#         raise Exception(f"Failed to call PayPal API: {response.text}")
+
+# def create_paypal_payment(request, order):
+#     approval_url = set_express_checkout(request, order)
+#     print("vvvvv",approval_url)
+#     return approval_url  
+
+# def paypal_ipn(request):
+#     if request.method == 'POST':
+#         data = request.POST.dict()  # Get PayPal IPN POST data
+#         data['cmd'] = '_notify-validate'
+
+#         # Verify the IPN data with PayPal
+#         response = requests.post(settings.PAYPAL_IPN_VERIFY_URL, data=data)
+
+#         if response.text == "VERIFIED":
+#             # Extract necessary data from IPN
+#             transaction_id = data.get('txn_id')  
+#             invoice_id = data.get('invoice')     
+#             payment_status = data.get('payment_status')  
+
+#             # Log the received data for debugging
+#             print("IPN data received:", data)
+
+#             try:
+#                 # Fetch the transaction using the invoice/order ID
+#                 transaction = Transaction.objects.filter(order__id=invoice_id).first()
+#                 if not transaction:
+#                     print("Transaction not found for invoice ID:", invoice_id)
+#                     return HttpResponse('Transaction not found', status=404)
+
+#                 # Update the transaction status based on payment status
+#                 if payment_status == 'Completed':
+#                     transaction.status = 'COMPLETED'
+#                 elif payment_status == 'Pending':
+#                     transaction.status = 'PENDING'
+#                 elif payment_status == 'Failed':
+#                     transaction.status = 'CANCELLED'
+
+#                 # Save the transaction updates
+#                 transaction.transaction_id = transaction_id  # Save the transaction ID from PayPal
+#                 transaction.save()
+#                 print(f"Transaction {transaction.id} updated successfully.")
+
+#                 return HttpResponse('OK', status=200)
+
+#             except Exception as e:
+#                 print(f"Error updating transaction: {str(e)}")
+#                 return HttpResponse(f"Error updating transaction: {str(e)}", status=500)
+
+#         else:
+#             print("IPN validation failed.")
+#             return HttpResponse('Invalid IPN', status=400)
+
+#     return HttpResponse('Invalid request', status=400)
+
+# class Order_Detail_view(View):
+#     template_name = 'orderapp/product.html'
+
+#     def get(self, request, order_id):
+#         try:
+#             order = OrderInfo.objects.get(id=order_id)
+#         except OrderInfo.DoesNotExist:
+#             return HttpResponse("Order not found", status=404)
+
+#         transaction, created = Transaction.objects.get_or_create(
+#             order=order,
+#             defaults={
+#                 'amount': order.total,
+#                 'currency': 'USD',
+#                 'status': 'PENDING'
+#             }
+#         )
+
+#         try:
+            
+#             approval_url = create_paypal_payment(request, order)
+#             print('Approval URL:', approval_url)
+
+#         except Exception as e:
+#             return HttpResponse(f"Error creating PayPal payment: {str(e)}", status=500)
+
+#         request.session['order_id'] = order.id
+#         context = {
+#             'order': order,
+#             'transaction': transaction,
+#             'approval_url': approval_url,  
+#             'is_paid' : transaction.status == 'COMPLETED'
+#         }
+
+#         return render(request, self.template_name, context)
+
+
+# def paypal_ipn(request):
+#     if request.method == 'POST':
+        
+#         data = request.POST.dict()
+#         print('kkkkk',data)
+        
+        
+#         data['cmd'] = '_notify-validate'
+#         response = requests.post(settings.PAYPAL_IPN_VERIFY_URL, data=data)
+
+#         if response.text == "VERIFIED":
+            
+#             transaction_id = data.get('txn_id')  
+#             invoice_id = data.get('invoice')     
+#             payment_status = data.get('payment_status')  
+            
+            
+#             transaction = Transaction.objects.filter(transaction_id=transaction_id).first()
+#             if transaction:
+#                 if payment_status == 'Completed':
+#                     transaction.status = 'COMPLETED'
+#                 elif payment_status == 'Pending':
+#                     transaction.status = 'PENDING'
+#                 elif payment_status == 'Failed':
+#                     transaction.status = 'CANCELLED'
+                
+#                 transaction.transaction_id = transaction_id  
+#                 transaction.save()
+
+#         return HttpResponse('OK', status=200) 
+#     return HttpResponse('Invalid request', status=400)
+
+
+# class PaymentSuccessView(View):
+#     template_name = 'orderapp/success.html'
+    
+#     def get(self, request):
+#         order_id = request.session.get('order_id')
+#         print('ssss', order_id)
+#         context  = {'order_id':order_id}
+#         return render(request, self.template_name,context)
+
+# class PaymentCancelledView(View):
+#     template_name = 'orderapp/cancelled.html'
+    
+#     def get(self, request):
+#         order_id = request.session.get('order_id')
+#         context  = {'order_id':order_id}
+#         return render(request, self.template_name,context) -->
+
+
+
+<!-- Update Order_Detail_view -->
+
+
+class UpdateOrder(View):
+    template_name = 'orderapp/order_update.html'
+
+    def get(self, request, order_id, *args, **kwargs):
+        order_instance = get_object_or_404(OrderInfo, id=order_id)
+        form = OrderForm(instance=order_instance)
+        order_details = OrderDetailsFormset(instance=order_instance)
+        return render(request, self.template_name, {'form': form, 'order_details': order_details})
+
+    def post(self, request, order_id, *args, **kwargs):
+        order_instance = get_object_or_404(OrderInfo, id=order_id)
+        form = OrderForm(request.POST, instance=order_instance)
+        order_details = OrderDetailsFormset(request.POST, instance=order_instance)
+
+        if form.is_valid() and order_details.is_valid():
+            order_instance = form.save()
+            sub_total = 0 
+            
+            for order_detail_form in order_details:
+                if order_detail_form.cleaned_data.get('DELETE'):
+                    if order_detail_form.instance.pk:  
+                        order_detail_form.instance.delete()  
+                    continue  
+                
+            order_detail = order_detail_form.save(commit=False)
+            print('rrrr/',order_detail)
+            order_detail.order = order_instance
+            print('qqqq/', order_detail.order)
+
+            
+            item_sub_total = order_detail.quantity * order_detail.product.price
+            item_gst_amount = item_sub_total * 0.05  
+            item_total_amount = item_sub_total + item_gst_amount
+
+                
+            order_detail.gst_amount = item_gst_amount
+            order_detail.total = item_total_amount
+            order_detail.save()  
+
+            
+            sub_total += item_sub_total
+
+           
+            order_details.save()
+
+           
+            gst_rate = 0.05  
+            gst_amount = sub_total * gst_rate
+            total_amount = sub_total + gst_amount
+
+            
+            order_instance.sub_total = sub_total
+            order_instance.gst_amount = gst_amount
+            order_instance.total = total_amount
+            order_instance.save()
+
+            return redirect('show_order')
+
+        
+        return render(request, self.template_name, {'form': form, 'order_details': order_details})
+
+
+        class UpdateOrder(View):
+    template_name = 'orderapp/order.html'
+
+    def get(self, request, pk, *args, **kwargs):
+        order_instance = get_object_or_404(OrderInfo, pk=pk)
+        form = OrderForm(instance=order_instance)
+        queryset=OrderItemInfo.objects.filter(order=order_instance)
+
+        # Get the related order details for the current order
+        order_details = OrderDetailsFormset(instance=order_instance)
+
+        return render(request, self.template_name, {
+            'form': form,
+            'order_details': order_details
+        })
+
+    def post(self, request, pk, *args, **kwargs):
+        order_instance = get_object_or_404(OrderInfo, pk=pk)
+        form = OrderForm(request.POST, instance=order_instance)
+
+        # Get the related order details for the current order
+        order_details = OrderDetailsFormset(request.POST, instance=order_instance)
+        print("ddddddddddddddddddd", form.errors, order_details.errors)
+
+        if form.is_valid() and order_details.is_valid():
+            # Save the order instance
+            order_instance = form.save()
+
+            # Save each order detail instance
+            formset_order = order_details.save(commit=False)
+
+            sub_total = 0
+            print("ssssssssssssssssss", order_instance)
+
+            for obj in formset_order:
+                print("sxssssssssssssssssss")
+
+                obj.order = order_instance
+                obj.save()
+                sub_total += (obj.quantity * obj.product.price)
+
+            gst_rate = 0.05  
+            gst_amount = sub_total * gst_rate
+            total_amount = sub_total + gst_amount
+
+            order_instance.sub_total = sub_total
+            order_instance.gst_amount = gst_amount  
+            order_instance.total = total_amount
+            order_instance.save()
+
+            return redirect('show_order')
+
+        return render(request, self.template_name, {
+            'form': form,
+            'order_details': order_details
+        })
+
+
+        # def post(self, request, order_id, *args, **kwargs):
+    #     order_instance = get_object_or_404(OrderInfo, id=order_id)
+    #     form = OrderForm(request.POST, instance=order_instance)
+    #     order_details = OrderDetailsFormset(request.POST, instance=order_instance)
+
+    #     if form.is_valid() and order_details.is_valid():
+    #         order_instance = form.save()
+    #         sub_total = 0 
+
+    #         for order_detail_form in order_details:
+                
+    #             if order_detail_form.cleaned_data.get('DELETE'):
+    #                 if order_detail_form.instance.pk:
+    #                     order_detail_form.instance.delete()  
+    #                 continue  
+
+                
+    #             order_detail = order_detail_form.save(commit=False)
+    #             # print('aaaa/',order_detail)
+    #             order_detail.order = order_instance
+    #             # print('ppppp/',order_detail.order)
+    #             # print("kkkkkkkkkkkkkkkkk", order_detail.product.price)
+               
+    #             item_sub_total = order_detail.quantity * order_detail.product.price
+    #             # print('ssss/',item_sub_total)
+    #             item_gst_amount = item_sub_total * 0.05  
+    #             item_total_amount = item_sub_total + item_gst_amount
+
+                
+    #             order_detail.sub_total = item_sub_total
+    #             order_detail.gst_amount = item_gst_amount
+    #             order_detail.total = item_total_amount
+    #             print("sssssssssssssss")
+    #             order_detail.save()  
+    #             print("kkkkkkkkkkkkkkkkkkkk")
+
+                
+    #             sub_total += item_sub_total
+
+            
+    #         # order_details.save()
+
+           
+    #         gst_rate = 0.05
+    #         gst_amount = sub_total * gst_rate
+    #         total_amount = sub_total + gst_amount
+
+    #         print("aaaaaaaaaaaaaaaaa")
+    #         order_instance.sub_total = sub_total
+    #         order_instance.gst_amount = gst_amount
+    #         order_instance.total = total_amount
+    #         order_instance.save()
+    #         print("ppppppppppppppppppp")
+
+    #         return redirect('show_order')
+
+        
+    #     return render(request, self.template_name, {'form': form, 'order_details': order_details})
+    
+
+
+    
+
+
+
+# def post(self, request, *args, **kwargs):
+    #     form = OrderForm(request.POST)
+    #     order_details = OrderDetailsFormset(request.POST)
+    #     if form.is_valid() and order_details.is_valid():
+    #         instance = form.save()
+    #         print("SSSSSSSSSSSSSSSS",instance)
+    #         order_details.save(commit=False)
+    #         for i in order_details:
+    #             i.order = instance
+    #             i.save()
+    #         return redirect('show_order.html')
+    #     return render(request, self.template_name, {'form':form,'order_details':order_details})
+
+    # def post(self, request, *args, **kwargs):
+    #     orders = Order.objects.all()  
+    #     formset = OrderDetailsFormset(request.POST)  
+
+    #     if formset.is_valid():  
+    #         for form in formset:
+                
+    #             cleaned_data = form.cleaned_data
+    #             print(cleaned_data) 
+            
+            
+    #         return redirect('show_order')  
+
+    #     else:
+    #         print("Formset is not valid")
+
+    #     context = {'orders': orders, 'formset': formset}
+    #     return render(request, self.template_name, context)

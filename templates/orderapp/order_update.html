@@ -1,0 +1,93 @@
+{% extends "base1.html" %}
+
+{% block content %}
+<style>
+    .error-message {
+        color: red;
+    }
+
+    .tr_clone,
+    .tr_clones1,
+    .tr_clones2,
+    .tr_clones3 {
+        display: none;
+    }
+
+    .hidden-delete {
+        display: none;
+    }
+    #id_is_kit{
+        display: flex;
+        column-gap: 20px;
+    }
+</style>
+    
+    <body class="container-fluid">
+        <h1>Order Management</h1>
+        <form method="POST" action="">
+            {% csrf_token %}
+            <label for="">User</label>
+            {{ form.id }}
+            {{ form.user }}
+            <br>
+            <label for="">Date</label>
+            {{ form.date }}
+            <br>
+
+            <h1>Order Details</h1>
+
+                    {{ order_details.management_form }}
+                    <div id="formset-container"></div>
+                    {% for form in order_details %}
+                        <div class="row formset-row order-details-formset-row {% if form.product.value == '' and forloop.counter0 > 0 or form.product.value is None and forloop.counter0 > 0 %}tr_clones1{% else %}emptys1{% endif %}">
+                            <label>Product</label>
+                            {{ form.id }}
+                            {{ form.product }}
+                            <br>
+                            
+                            <label>Quantity</label>
+                            {{ form.quantity }}
+                            <br>
+
+                            <div class="hidden-delete">
+                                {{ form.DELETE }}
+                            </div>
+                            
+
+                            {% if not forloop.first %}
+                                <div class="col-md-12 text-end">
+                                    <button type="button" class="btn btn-danger" onclick="removeFormsetRow(this)">Remove</button>
+                                </div>
+                            {% endif %}
+
+                        </div>
+                    {% endfor %}
+                    <div class="row mt-3">
+                        <div class="col text-start">
+                            <button type="button" class="btn btn-primary col-4" id="add-more-button" onclick="addNewForm()">Add More</button>
+                        </div>
+                        <div class="col text-end">
+                            <button type="submit" class="btn btn-success col-4" id="save-button">Save</button>
+                        </div>
+                    </div>
+                </div>
+
+                
+
+<script>
+    function removeFormsetRow(button) {
+    var row = $(button).closest('.formset-row');
+    row.fadeOut();
+    row.find('input[name$="-DELETE"]').prop('checked', true);
+}
+function addNewForm() {
+        $('.emptys1:last').nextAll().slice(0, 1).toggleClass('emptys1 tr_clones1');
+    }
+</script>
+
+
+
+{% endblock %}
+
+
+

@@ -1,0 +1,53 @@
+{% extends 'base1.html' %}
+{% block title %}
+    <title>Show Orders</title>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Order Details</h2>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
+        {% for order in orders %}
+        <div class="col d-flex">
+            <div class="card shadow-sm rounded-4 w-100">
+                <!-- Image Section -->
+                {% with order.order_details.first as first_item %}
+                {% if first_item and first_item.product.product_img %}
+                <div class="d-flex justify-content-center align-items-center" style="height: 180px; overflow: hidden;">
+                    <img src="http://127.0.0.1:8000/media/{{ first_item.product.product_img }}"
+                         alt="{{ first_item.product.name }}"
+                         class="img-fluid"
+                         style="max-height: 100%; object-fit: contain;">
+                </div>
+                {% else %}
+                <div class="d-flex justify-content-center align-items-center bg-light" style="height: 180px;">
+                    <span class="text-muted">No Image</span>
+                </div>
+                {% endif %}
+                {% endwith %}
+
+
+                <div class="card-body text-center">
+                    <h5 class="card-title">Order #{{ order.id }}</h5>
+                    <p class="mb-1"><strong>Date:</strong> {{ order.date }}</p>
+                    <p class="mb-1"><strong>Subtotal:</strong> ₹{{ order.sub_total }}</p>
+                    <p class="mb-1"><strong>GST:</strong> ₹{{ order.gst_amount }}</p>
+                    <p class="mb-1"><strong>Total:</strong> ₹{{ order.total }}</p>
+                </div>
+
+                <div class="card-footer d-flex justify-content-center flex-wrap gap-2">
+                    <a href="{% url 'delete' order.pk %}" class="btn btn-outline-danger btn-sm">Delete</a>
+                    <a href="{% url 'update' order.pk %}" class="btn btn-outline-warning btn-sm">Update</a>
+                    <a href="{% url 'product' order.id %}" class="btn btn-outline-dark btn-sm">View</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-warning text-center">No orders found.</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

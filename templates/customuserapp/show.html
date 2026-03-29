@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}
+    {% endblock %}
+
+{% block content %}
+    <a href="{% url 'show_order' %}" class="btn btn-primary mt-4">Generate Order</a>
+    <table class="table table-success table-scripted mt-4 mx-auto w-75 text-center">
+        <thead class="table table-dark table-scripted">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Email</th>
+                <th>Password</th>
+                <th>UserName</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sn in data %}
+                
+                    <tr>
+                        <td>{{sn.id}}</td>
+                        <td>{{sn.name}}</td>
+                        <td>{{sn.age}}</td>
+                        <td>{{sn.email}}</td>
+                        <td>{{sn.password}}</td>
+                        <td>{{sn.username}}</td>
+
+                    </tr>
+                
+            {% endfor %}
+        </tbody>
+    </table>
+    
+{% endblock %}
+                

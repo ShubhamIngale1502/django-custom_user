@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Management</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- DataTables CSS (FIXED) -->
+    <link href="https://cdn.datatables.net/2.1.8/css/dataTables.dataTables.min.css" rel="stylesheet">
+
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+
+    <style>
+        .navbar {
+            background-color: #2d3436;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 240px;
+            padding-top: 30px;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+            overflow-y: auto;
+        }
+
+        .navbar-brand {
+            color: #ecf0f1;
+            font-size: 1.6rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+            display: block;
+            padding: 10px 0;
+        }
+
+        .navbar-nav {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .nav-item {
+            margin: 8px 0;
+        }
+
+        .nav-link {
+            display: block;
+            color: #dfe6e9;
+            padding: 12px 15px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            border-radius: 4px;
+        }
+
+        .nav-link:hover {
+            background-color: #00b894;
+            color: #ffffff;
+        }
+
+        .dropdown-menu {
+            background-color: #636e72;
+            border: none;
+        }
+
+        .dropdown-item {
+            color: #ecf0f1;
+        }
+
+        .dropdown-item:hover {
+            background-color: #00b894;
+            color: #ffffff;
+        }
+
+        .content {
+            margin-left: 260px;
+            padding: 30px;
+            background-color: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="navbar">
+        <a class="navbar-brand" href="#">Order Management</a>
+
+        <ul class="navbar-nav">
+
+            <!-- Orders Dropdown -->
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                    Manage Orders
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'add' %}">Add Order</a></li>
+                    <li><a class="dropdown-item" href="{% url 'show_order' %}">Show Orders</a></li>
+                </ul>
+            </li>
+
+            <!-- User Dropdown (FIXED: separated properly) -->
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                    User Management
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'register' %}">Register</a></li>
+                    <li><a class="dropdown-item" href="{% url 'login' %}">Login</a></li>
+                    <li><a class="dropdown-item" href="{% url 'profile_view' %}">Profile</a></li>
+                </ul>
+            </li>
+
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+        {% block content %}
+        <h2>Welcome to the Order Management System</h2>
+        <p>Use the navigation bar to manage orders.</p>
+        {% endblock %}
+    </div>
+
+</body>
+</html>

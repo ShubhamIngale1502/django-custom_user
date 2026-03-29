@@ -1,0 +1,123 @@
+{% extends 'base1.html' %}
+
+{% block title %}
+    <title>Order Product Details</title>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <!-- ORDER SUMMARY -->
+    <div class="card mb-4 shadow-sm rounded-4">
+        <div class="card-header bg-dark text-white rounded-top-4">
+            <h4 class="mb-0">Order Summary</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>Order ID:</strong> {{ order.id }}</p>
+            <p><strong>User ID:</strong> {{ order.user.id }}</p>
+            <p><strong>Customer Name:</strong> {{ order.user.name }}</p>
+            <p><strong>Order Date:</strong> {{ order.date }}</p>
+            <p><strong>GST Amount:</strong> ₹{{ order.gst_amount }}</p>
+            <p><strong>Total Amount:</strong> ₹{{ order.total }}</p>
+        </div>
+    </div>
+
+    <!-- PRODUCT CARDS -->
+    <div class="row justify-content-center">
+        {% for item in order.order_details.all %}
+        <div class="col-lg-4 col-md-6 col-sm-12 mb-4 d-flex justify-content-center">
+            <div class="card h-100 shadow rounded-4" style="width: 100%; max-width: 22rem;">
+                <div class="p-3" style="height: 220px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                    <img src="http://127.0.0.1:8000/media/{{ item.product.product_img }}"
+                         alt="{{ item.product.name }}"
+                         class="img-fluid rounded"
+                         style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title text-center fw-bold">{{ item.product.name }}</h5>
+                    <p class="card-text"><strong>Quantity:</strong> {{ item.quantity }}</p>
+                    <p class="card-text"><strong>Price:</strong> ₹{{ item.product.price }}</p>
+                    <p class="card-text"><strong>Subtotal:</strong> ₹{{ item.sub_total }}</p>
+                    <p class="card-text"><strong>GST:</strong> ₹{{ item.gst_amount }}</p>
+                    <p class="card-text"><strong>Total:</strong> ₹{{ item.total }}</p>
+                </div>
+                <div class="card-footer bg-light text-center rounded-bottom-4">
+                    <small class="text-muted">Order ID: {{ item.order.id }}</small>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-warning text-center">No products found in this order.</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    
+    <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-3">
+        <a href="{% url 'invoice' order.id %}" class="btn btn-outline-info">Download Invoice</a>
+
+        {% if not is_paid %}
+        <form action="https://www.sandbox.paypal.com/cgi-bin/webscr" method="post" class="d-flex flex-wrap gap-2">
+            <input type="hidden" name="cmd" value="_xclick">
+            <input type="hidden" name="business" value="{{ business }}">
+            <input type="hidden" name="item_name" value="{{ item_name }}">
+            <input type="hidden" name="amount" value="{{ amount }}">
+            <input type="hidden" name="currency_code" value="{{ currency_code }}">
+            <input type="hidden" name="invoice" value="{{ invoice }}">
+            <input type="hidden" name="notify_url" value="{{ notify_url }}">
+            <input type="hidden" name="return" value="{{ return_url }}">
+            <input type="hidden" name="cancel_return" value="{{ cancel_return }}">
+
+            <a href="{{ approval_url }}" class="btn btn-primary">Pay Now</a>
+            <button type="button" class="btn btn-success" id="pay-button">Pay with Razorpay</button>
+        </form>
+        {% else %}
+        <button class="btn btn-success">Paid</button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- RAZORPAY SCRIPT -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    const options = {
+        "key": "{{ razorpay_key_id }}",
+        "amount": "{{ amount }}",
+        "currency": "INR",
+        "name": "Electronic Store",
+        "description": "Order #{{ order.id }}",
+        "order_id": "{{ razorpay_order_id }}",
+        "handler": function (response) {
+            fetch("/verify-payment/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                body: new URLSearchParams({
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature
+                })
+            })
+            .then(res => res.json())
+            .then(data => alert(data.status))
+            .catch(err => alert("Payment verification failed"));
+        },
+        "prefill": {
+            "name": "{{ order.user.name }}",
+            "contact": "{{ order.user.phone_number }}",
+            "email": "{{ order.user.email }}"
+        },
+        "theme": {
+            "color": "#3399cc"
+        }
+    };
+
+    const rzp = new Razorpay(options);
+    document.getElementById("pay-button").onclick = function(e) {
+        rzp.open();
+        e.preventDefault();
+    }
+</script>
+{% endblock %}
